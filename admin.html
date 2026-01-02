@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⛩️ 극악무도 관리자</title>
+<style>
+body{margin:0;font-family:Pretendard,sans-serif;background:#0b0b0b;color:#fff;overflow:hidden}
+.page{position:absolute;top:0;left:0;width:100%;height:100%;transition:transform .6s ease}
+#loginPage{display:flex;align-items:center;justify-content:center}
+#adminPage{transform:translateX(100%);overflow-y:auto}
+header{text-align:center;padding:16px;font-size:22px;font-weight:700}
+input,button{background:#111;border:1px solid #333;color:#fff;padding:10px;border-radius:6px}
+button:hover{border-color:#fff;cursor:pointer}
+nav{display:flex;gap:8px;justify-content:center;margin-bottom:10px}
+nav button.active{border-color:#fff}
+.container{max-width:900px;margin:auto;padding:12px}
+.card{background:#151515;border:1px solid #2a2a2a;border-radius:12px;padding:14px;margin-bottom:14px}
+.card h3{margin:0 0 6px}
+.label{font-size:13px;opacity:.7;margin-top:8px}
+.value{margin-top:2px}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.btn{font-size:13px}
+@media(max-width:600px){header{font-size:18px}}
+</style>
+</head>
+<body>
+
+<div id="loginPage" class="page">
+  <div>
+    <h2 style="text-align:center">⛩️ 극악무도 관리자 로그인</h2>
+    <input type="password" id="pw" placeholder="비밀번호">
+    <div style="text-align:center;margin-top:10px">
+      <button onclick="login()">접속</button>
+    </div>
+  </div>
+</div>
+
+<div id="adminPage" class="page">
+<header>⛩️ 극악무도 관리자</header>
+
+<nav>
+<button onclick="setTab('all',this)" class="active">전체</button>
+<button onclick="setTab('archived',this)">보관</button>
+<button onclick="setTab('deleted',this)">삭제</button>
+<button onclick="exportExcel()">엑셀</button>
+</nav>
+
+<div class="container" id="list"></div>
+</div>
+
+<script>
+const WEBHOOK="https://discord.com/api/webhooks/1456638892735463446/a97IrYgCh9jpTgkU3Fi3GQHDvxsEedSX1snXkdbxSYRvJn_2irm_WpXQATN64nicOswe";
+let tab='all';
+
+const LABELS={
+ nickname:"닉네임 / 고유번호",
+ age:"나이 / 성별",
+ voice:"영상·마이크 사용",
+ rp:"RP 이해도",
+ gun:"총기 실력",
+ drive:"운전 실력",
+ q7:"같은 팩션 분쟁 대처",
+ q8:"타 팩션/시민 분쟁 대처",
+ q9:"장점과 단점",
+ q10:"합격 시 활동",
+ q11:"뽑아야 하는 이유",
+ q12:"하고 싶은 말"
+};
+
+function login(){
+ if(document.getElementById('pw').value==='1234'){
+  document.getElementById('loginPage').style.transform='translateX(-100%)';
+  document.getElementById('adminPage').style.transform='translateX(0)';
+  setTimeout(()=>document.body.style.overflow='auto',600);
+  render();
+ } else alert('비밀번호 오류');
+}
+
+function getData(){return JSON.parse(localStorage.getItem('applications')||'[]');}
+function saveData(d){localStorage.setItem('applications',JSON.stringify(d));}
+
+function setTab(t,b){
+ tab=t;
+ document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+ b.classList.add('active');
+ render();
+}
+
+function render(){
+ const box=document.getElementById('list');
+ box.innerHTML='';
+ getData().forEach((a,i)=>{
+  if(tab==='archived'&&!a.archived) return;
+  if(tab==='deleted'&&!a.deleted) return;
+  if(tab==='all'&&(a.archived||a.deleted)) return;
+
+  let html=`<div class="card"><h3>${a.nickname||'지원자'}</h3><div class="label">상태 : ${a.status||'대기'}</div>`;
+  for(let k in LABELS){
+   if(a[k]) html+=`<div class="label">${LABELS[k]}</div><div class="value">${a[k]}</div>`;
+  }
+  html+=`
+   <div class="btns">
+    <button class="btn" onclick="setStatus(${i},'합격')">합격</button>
+    <button class="btn" onclick="setStatus(${i},'탈락')">탈락</button>
+    <button class="btn" onclick="setStatus(${i},'대기')">대기</button>
+    <button class="btn" onclick="archive(${i})">보관</button>
+    <button class="btn" onclick="removeItem(${i})">삭제</button>
+   </div></div>`;
+  box.innerHTML+=html;
+ });
+}
+
+function setStatus(i,s){
+ const d=getData(); d[i].status=s; saveData(d); sendWebhook(d[i],s); render();
+}
+function archive(i){const d=getData(); d[i].archived=true; saveData(d); render();}
+function removeItem(i){const d=getData(); d[i].deleted=true; saveData(d); render();}
+
+function sendWebhook(a,s){
+ fetch(WEBHOOK,{method:'POST',headers:{'Content-Type':'application/json'},
+ body:JSON.stringify({embeds:[{title:"⛩️ 극악무도 지원 결과",description:`닉네임: ${a.nickname}\n결과: ${s}`,color:s==='합격'?3066993:s==='탈락'?15158332:15844367}]})
+ });
+}
+
+function exportExcel(){
+ let csv="닉네임,상태\n";
+ getData().filter(a=>!a.deleted).forEach(a=>csv+=`${a.nickname},${a.status}\n`);
+ const b=new Blob([csv]); const a=document.createElement('a');
+ a.href=URL.createObjectURL(b); a.download="지원자.csv"; a.click();
+}
+</script>
+</body>
+</html>

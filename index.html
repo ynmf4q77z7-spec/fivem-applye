@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>극악무도 지원서</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b0b0b;color:#fff;font-family:Pretendard,Arial}
+.wrapper{overflow:hidden}
+.page{min-height:100vh;padding:30px;transition:transform .6s ease}
+.page2{position:absolute;top:0;left:100%;width:100%}
+h1{text-align:center;color:#ff4d2d}
+h2{margin-top:40px;color:#ff4d2d}
+ul{line-height:1.8}
+button{margin-top:40px;padding:14px;width:100%;background:none;border:1px solid #666;color:#fff}
+button:hover{border-color:#ff4d2d}
+label{display:block;margin-top:16px}
+input,textarea{width:100%;background:#111;border:1px solid #444;color:#fff;padding:10px;margin-top:6px}
+.radio{display:flex;gap:20px;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="wrapper">
+<section class="page" id="p1">
+<h1>⛩ 극 악 무 도 ⛩️<br><small>지원서</small></h1>
+
+<h2>⛩ 참여 조건 ⛩</h2>
+<ul>
+<li>2026년 기준 만 16세 이상인 유저</li>
+<li>조직 경력을 보유한 유저</li>
+<li>내부 분쟁을 유발하지 않는 유저</li>
+<li>피크 타임(19시~23시) 참여 유저</li>
+</ul>
+
+<h2>⛩ 탈락 기준 ⛩</h2>
+<ul>
+<li>2026년 기준 만 16세 미만인 유저</li>
+<li>조직 경력이 부족한 유저</li>
+<li>내부 분쟁을 유발하는 유저</li>
+<li>피크 타임 접속이 어려운 유저</li>
+<li>담당자 재량</li>
+</ul>
+
+<h2>⛩ 우대 사항 ⛩</h2>
+<ul>
+<li>2026년 기준 만 19세 이상</li>
+<li>조직 경력이 다양한 유저</li>
+<li>책임감 있는 유저</li>
+<li>담당자 재량</li>
+</ul>
+
+<button onclick="next()">다음</button>
+</section>
+
+<section class="page page2" id="p2">
+<h1>지원서 작성</h1>
+
+<label>1. 닉네임 / 고유번호<input id="nickname"></label>
+<label>2. 나이 / 성별<input id="age"></label>
+
+<label>3. 영상/마이크 가능 여부</label>
+<div class="radio">
+<label><input type="radio" name="voice" value="상"> 상</label>
+<label><input type="radio" name="voice" value="중"> 중</label>
+<label><input type="radio" name="voice" value="하"> 하</label>
+</div>
+
+<label>4. RP 이해도</label>
+<div class="radio">
+<label><input type="radio" name="rp" value="상"> 상</label>
+<label><input type="radio" name="rp" value="중"> 중</label>
+<label><input type="radio" name="rp" value="하"> 하</label>
+</div>
+
+<label>5. 총기 실력</label>
+<div class="radio">
+<label><input type="radio" name="gun" value="상"> 상</label>
+<label><input type="radio" name="gun" value="중"> 중</label>
+<label><input type="radio" name="gun" value="하"> 하</label>
+</div>
+
+<label>6. 운전 실력</label>
+<div class="radio">
+<label><input type="radio" name="drive" value="상"> 상</label>
+<label><input type="radio" name="drive" value="중"> 중</label>
+<label><input type="radio" name="drive" value="하"> 하</label>
+</div>
+
+<label>7. 같은 팩션 분쟁 대처<textarea id="q7"></textarea></label>
+<label>8. 타 팩션/시민 분쟁 대처<textarea id="q8"></textarea></label>
+<label>9. 장점/단점<textarea id="q9"></textarea></label>
+<label>10. 합격 시 활동<textarea id="q10"></textarea></label>
+<label>11. 뽑아야 하는 이유<textarea id="q11"></textarea></label>
+<label>12. 하고 싶은 말<textarea id="q12"></textarea></label>
+
+<button onclick="submitForm()">제출</button>
+</section>
+</div>
+
+<script>
+function next(){
+ document.getElementById('p1').style.transform='translateX(-100%)';
+ document.getElementById('p2').style.transform='translateX(-100%)';
+}
+function val(n){const r=document.querySelector('input[name='+n+']:checked');return r?r.value:''}
+function submitForm(){
+ const arr=JSON.parse(localStorage.getItem('applications')||'[]');
+ arr.push({
+  nickname:nickname.value,age:age.value,
+  voice:val('voice'),rp:val('rp'),gun:val('gun'),drive:val('drive'),
+  q7:q7.value,q8:q8.value,q9:q9.value,q10:q10.value,q11:q11.value,q12:q12.value,
+  status:'대기',archived:false,date:new Date().toLocaleString()
+ });
+ localStorage.setItem('applications',JSON.stringify(arr));
+ alert('지원서 제출 완료');
+}
+</script>
+</body>
+</html>
